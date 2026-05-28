@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareFirst Local Clinic - Book Appointment</title>
+    <style>
+        :root {
+            --primary: #007bff;
+            --primary-hover: #0056b3;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --dark: #111827;
+            --light: #f8f9fa;
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-shadow: 0 20px 40px rgba(31, 38, 135, 0.07), 0 1px 3px rgba(0, 0, 0, 0.02);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+        
+        body { 
+            background-color: #f3f4f6;
+            /* Modern Geometric Fluid Mesh Landing Page Background Design */
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(219, 234, 254, 0.6) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, rgba(243, 232, 255, 0.7) 0, transparent 50%), 
+                radial-gradient(at 100% 100%, rgba(224, 242, 254, 0.6) 0, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(253, 226, 226, 0.5) 0, transparent 50%),
+                linear-gradient(135deg, rgba(239, 246, 255, 0.4) 0%, rgba(245, 243, 255, 0.4) 100%);
+            background-size: 100% 100%;
+            background-attachment: fixed;
+            color: #1f2937; 
+            line-height: 1.6; 
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Abstract Modern Shapes Accent Overlays */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 20%;
+            left: -10%;
+            width: 40vw;
+            height: 40vw;
+            background: linear-gradient(45deg, rgba(59, 130, 246, 0.12), rgba(147, 51, 234, 0.08));
+            border-radius: 43% 57% 41% 59% / 57% 45% 55% 43%;
+            filter: blur(40px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            bottom: -5%;
+            right: -5%;
+            width: 35vw;
+            height: 35vw;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(59, 130, 246, 0.08));
+            border-radius: 50% 50% 30% 70% / 50% 60% 40% 50%;
+            filter: blur(50px);
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        header { 
+            background: rgba(255, 255, 255, 0.65); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 1.25rem 5%; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+        }
+        
+        .logo { font-size: 1.5rem; font-weight: 800; color: #1e40af; letter-spacing: -0.025em; }
+        
+        .hero { 
+            padding: 4.5rem 5% 3.5rem 5%; 
+            text-align: center; 
+        }
+        
+        .hero h1 { 
+            font-size: 3.2rem; 
+            margin-bottom: 0.75rem; 
+            color: var(--dark);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            color: #4b5563;
+            max-width: 650px;
+            margin: 0 auto;
+            font-weight: 500;
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto 4rem auto; 
+            padding: 0 1.5rem; 
+            display: grid; 
+            grid-template-columns: 1.9fr 1.1fr; 
+            gap: 2.5rem; 
+            position: relative;
+            z-index: 2;
+        }
+        
+        @media (max-width: 768px) { 
+            .container { grid-template-columns: 1fr; margin: 0 auto 2rem auto; } 
+            .hero h1 { font-size: 2.2rem; }
+            .hero { padding: 2.5rem 1rem 1.5rem 1rem; }
+        }
+        
+        .card { 
+            background: var(--glass-bg); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 2.5rem; 
+            border-radius: 24px; 
+            box-shadow: var(--glass-shadow); 
+            border: var(--glass-border);
+            margin-bottom: 2rem; 
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        h2 { 
+            margin-bottom: 1.75rem; 
+            color: #1e3a8a; 
+            border-bottom: 2px solid rgba(30, 58, 138, 0.06); 
+            padding-bottom: 0.75rem; 
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        
+        .form-group { margin-bottom: 1.5rem; }
+        
+        label { 
+            display: block; 
+            margin-bottom: 0.5rem; 
+            font-weight: 600; 
+            color: #374151;
+            font-size: 0.95rem;
+        }
+        
+        input, select, textarea { 
+            width: 100%; 
+            padding: 0.85rem; 
+            border: 1px solid rgba(0, 0, 0, 0.1); 
+            border-radius: 12px; 
+            font-size: 1rem; 
+            background: rgba(255, 255, 255, 0.75);
+            color: #1f2937;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        input:focus, select:focus, textarea:focus { 
+            outline: none; 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+            background: #fff;
+        }
+
+        .appointment-type-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .type-option {
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 12px;
+            padding: 0.9rem;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .type-option input {
+            display: none;
+        }
+
+        .type-option.active-regular {
+            border-color: var(--primary);
+            background: rgba(230, 242, 255, 0.85);
+            color: #1e40af;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+        }
+
+        .type-option.active-emergency {
+            border-color: var(--danger);
+            background: rgba(254, 226, 226, 0.85);
+            color: #991b1b;
+            animation: pulse 2.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.25); }
+            70% { box-shadow: 0 0 0 12px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+        
+        .payment-details-box {
+            background: rgba(239, 246, 255, 0.8);
+            border: 2px dashed #93c5fd;
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .payment-details-box p {
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .btn { 
+            display: inline-block; 
+            background: linear-gradient(135deg, #1d4ed8, #2563eb); 
+            color: white; 
+            padding: 1rem 1.5rem; 
+            border: none; 
+            border-radius: 12px; 
+            font-size: 1.1rem; 
+            cursor: pointer; 
+            width: 100%; 
+            font-weight: 700; 
+            transition: all 0.2s ease;
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.15);
+        }
+        
+        .btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.25);
+        }
+        
+        .receipt-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.06);
+            display: none;
+        }
+        
+        .receipt-header {
+            text-align: center;
+            border-bottom: 2px dashed rgba(0,0,0,0.08);
+            padding-bottom: 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+        
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+        }
+        
+        .receipt-label { color: #4b5563; font-weight: 500; }
+        .receipt-value { color: #111827; font-weight: 600; text-align: right; }
+        
+        .receipt-total {
+            border-top: 2px dashed rgba(0,0,0,0.08);
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .receipt-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-secondary {
+            background: #4b5563;
+            color: white;
+            padding: 0.85rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+        }
+        .btn-secondary:hover { background: #374151; }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 0.85rem;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .doctor-list { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        
+        .doc-item { 
+            border: 1px solid rgba(255, 255, 255, 0.5); 
+            padding: 1.25rem; 
+            border-radius: 16px; 
+            background: rgba(255, 255, 255, 0.4); 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.01);
+        }
+        
+        .doc-name { font-size: 1.15rem; font-weight: 700; color: #1e3a8a; }
+        .doc-spec { color: var(--primary); font-weight: 600; font-size: 0.95rem; margin-top: 0.15rem; }
+        .doc-meta { color: #4b5563; font-size: 0.85rem; margin-top: 0.6rem; border-top: 1px solid rgba(0,0,0,0.04); padding-top: 0.6rem; }
+        
+        .alert { 
+            padding: 1rem; 
+            border-radius: 12px; 
+            margin-bottom: 1.5rem; 
+            display: none; 
+            font-weight: 600;
+            text-align: center;
+        }
+        .alert-success { 
+            background-color: #d1e7dd; 
+            color: #0f5132; 
+            border: 1px solid #badbcc; 
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+        }
+        
+        .clinic-hours-card {
+            background: linear-gradient(135deg, #1e293b, #0f172a) !important; 
+            color: white;
+            border: none;
+        }
+        .clinic-hours-card h2 {
+            color: white !important;
+            border-bottom-color: rgba(255,255,255,0.08);
+        }
+        .clinic-hours-card p {
+            margin-bottom: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #receiptBox, #receiptBox * { visibility: visible; }
+            #receiptBox { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; padding: 0; }
+            .receipt-actions { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">🏥 CareFirst Clinic</div>
+        <div style="color: #4b5563; font-weight: 600;">Call Us: (555) 019-2834</div>
+    </header>
+
+    <section class="hero">
+        <h1>Your Health Is Our Top Priority</h1>
+        <p>Book an appointment with our experienced local doctor in under 2 minutes.</p>
+    </section>
+
+    <main class="container">
+        <section>
+            <div class="card" id="formBox">
+                <h2>Schedule an Appointment</h2>
+                
+                <form id="appointmentForm">
+                    <div class="form-group">
+                        <label>Appointment Category</label>
+                        <div class="appointment-type-group">
+                            <label id="lblRegular" class="type-option active-regular">
+                                <input type="radio" name="bookingType" value="Regular" checked onchange="handleTypeChange('Regular')">
+                                📅 Regular Appointment
+                            </label>
+                            <label id="lblEmergency" class="type-option">
+                                <input type="radio" name="bookingType" value="Emergency" onchange="handleTypeChange('Emergency')">
+                                🚨 Emergency Booking
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patientName">Full Name</label>
+                        <input type="text" id="patientName" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="patientPhone">Phone Number</label>
+                        <input type="tel" id="patientPhone" required placeholder="(555) 000-0000">
+                    </div>
+                    
+                    <div class="grid-form" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label for="appDate">Preferred Date</label>
+                            <input type="date" id="appDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="appTime">Preferred Time</label>
+                            <input type="time" id="appTime" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentMethod">Fees Payment Method</label>
+                        <select id="paymentMethod" required onchange="togglePaymentDetails()">
+                            <option value="">-- Select Payment Option --</option>
+                            <option value="Pay from Home">Pay from Home (Online via UPI)</option>
+                            <option value="Pay at Clinic">Pay at Clinic (Cash/UPI at Desk)</option>
+                        </select>
+
+                        <div id="upiDetailsPanel" class="payment-details-box">
+                            <p style="color: var(--primary); font-weight: bold; font-size: 1.05rem;">📲 Clinic UPI Payment Details</p>
+                            <p><strong>UPI ID:</strong> <span style="background: #fff; padding: 0.2rem 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; font-family: monospace;">carefirstclinic@upi</span></p>
+                            <p><strong>Consultation Fee:</strong> <span id="upiFeeText">₹500</span></p>
+                            <p style="font-size: 0.85rem; color: #555; font-style: italic; margin-top: 0.5rem;">💡 Please complete the payment using any UPI app (GPay/PhonePe/Paytm) and keep your transaction ID ready.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">Symptoms / Notes (Optional)</label>
+                        <textarea id="notes" rows="3" placeholder="Briefly describe your symptoms..."></textarea>
+                    </div>
+                    <button type="submit" id="submitBtn" class="btn">Confirm & Book Appointment</button>
+                </form>
+            </div>
+
+            <div id="receiptBox" class="receipt-card">
+                <div id="successMessage" class="alert alert-success" style="display:block; margin-bottom: 2rem;">🎉 Appointment Booked Successfully!</div>
+                
+                <div class="receipt-header">
+                    <h2 style="color: #0f172a; margin-bottom: 0.25rem; border: none; padding: 0;">CAREFIRST CLINIC RECEIPT</h2>
+                    <p style="font-size: 0.9rem; color: #64748b;" id="rcptId">Receipt No: #000000</p>
+                </div>
+                
+                <div class="receipt-row">
+                    <span class="receipt-label">Appointment Category:</span>
+                    <span class="receipt-value" id="rcptType">-</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Patient Name:</span>
+                    <span class="receipt-value" id="rcptName">-</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Phone Number:</span>
+                    <span class="receipt-value" id="rcptPhone">-</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Assigned Doctor:</span>
+                    <span class="receipt-value" id="rcptDoc">Dr. Riyaz (Chief Consultant)</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Appointment Date:</span>
+                    <span class="receipt-value" id="rcptDate">-</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Appointment Time:</span>
+                    <span class="receipt-value" id="rcptTime">-</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Payment Mode:</span>
+                    <span class="receipt-value" id="rcptPayMode">-</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Booking Status:</span>
+                    <span class="receipt-value" id="rcptStatus" style="color: var(--success);">Confirmed</span>
+                </div>
+                
+                <div class="receipt-row receipt-total">
+                    <span>Total Bill Amount:</span>
+                    <span id="rcptTotalFee">₹500.00</span>
+                </div>
+                
+                <div class="receipt-actions">
+                    <button type="button" class="btn-secondary" onclick="window.print()">🖨️ Print Receipt</button>
+                    <button type="button" class="btn-outline" id="backBtn" onclick="resetToFormView()">📅 Book Another</button>
+                </div>
+            </div>
+        </section>
+
+        <aside>
+            <div class="card">
+                <h2>Our Specialist</h2>
+                <div class="doctor-list">
+                    <div class="doc-item">
+                        <div class="doc-name">Dr. Riyaz</div>
+                        <div class="doc-spec">Chief Medical Consultant</div>
+                        <div class="doc-meta">Expert in general healthcare, patient consulting, and comprehensive family health services.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card clinic-hours-card">
+                <h2>Clinic Hours</h2>
+                <p><span>🗓️</span> Monday - Friday: 8:00 AM - 6:00 PM</p>
+                <p><span>🗓️</span> Saturday: 9:00 AM - 2:00 PM</p>
+                <p><span>🔴</span> Sunday: Closed</p>
+                <p style="color: #fca5a5; font-size: 0.85rem; font-weight: bold; margin-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 0.5rem;">🚨 Emergency bookings are answered 24/7 on call priority status.</p>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        function handleTypeChange(type) {
+            const lblRegular = document.getElementById('lblRegular');
+            const lblEmergency = document.getElementById('lblEmergency');
+            const upiFeeText = document.getElementById('upiFeeText');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (type === 'Emergency') {
+                lblRegular.className = 'type-option';
+                lblEmergency.className = 'type-option active-emergency';
+                upiFeeText.innerText = '₹1,000';
+                submitBtn.innerText = '🚨 Confirm Emergency Appointment';
+                submitBtn.style.background = 'linear-gradient(135deg, var(--danger), #bd2130)';
+            } else {
+                lblRegular.className = 'type-option active-regular';
+                lblEmergency.className = 'type-option';
+                upiFeeText.innerText = '₹500';
+                submitBtn.innerText = 'Confirm & Book Appointment';
+                submitBtn.style.background = 'linear-gradient(135deg, #1d4ed8, #2563eb)';
+            }
+        }
+
+        function togglePaymentDetails() {
+            const selectBox = document.getElementById('paymentMethod');
+            const upiPanel = document.getElementById('upiDetailsPanel');
+            
+            if (selectBox.value === 'Pay from Home') {
+                upiPanel.style.display = 'block';
+            } else {
+                upiPanel.style.display = 'none';
+            }
+        }
+
+        function resetToFormView() {
+            document.getElementById('receiptBox').style.display = 'none';
+            document.getElementById('formBox').style.display = 'block';
+            handleTypeChange('Regular');
+            window.scrollTo({ top: 100, behavior: 'smooth' });
+        }
+
+        document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const typeVal = document.querySelector('input[name="bookingType"]:checked').value;
+            const nameVal = document.getElementById('patientName').value;
+            const phoneVal = document.getElementById('patientPhone').value;
+            const dateVal = document.getElementById('appDate').value;
+            const timeVal = document.getElementById('appTime').value;
+            const payVal = document.getElementById('paymentMethod').value;
+            const referenceId = Math.floor(100000 + Math.random() * 900000);
+
+            const isEmergency = (typeVal === 'Emergency');
+            const feeString = isEmergency ? "₹1,000.00" : "₹500.00";
+
+            const appointment = {
+                id: Date.now(), 
+                type: typeVal,
+                name: nameVal,
+                phone: phoneVal,
+                doctor: "Dr. Riyaz (General Medicine)", 
+                date: dateVal,
+                time: timeVal,
+                payment: payVal,
+                fee: feeString,
+                notes: document.getElementById('notes').value || 'None',
+                status: isEmergency ? 'Priority Urgent' : 'Pending'
+            };
+
+            let appointments = JSON.parse(localStorage.getItem('clinic_appointments')) || [];
+            appointments.push(appointment);
+            localStorage.setItem('clinic_appointments', JSON.stringify(appointments));
+
+            const successAlert = document.getElementById('successMessage');
+            const statusLabel = document.getElementById('rcptStatus');
+            const backBtn = document.getElementById('backBtn');
+
+            if (isEmergency) {
+                successAlert.className = 'alert alert-danger';
+                successAlert.innerText = '🚨 Urgent Emergency Request Saved! Please reach the clinic desk immediately.';
+                statusLabel.innerText = 'Priority Urgent (Immediate Check)';
+                statusLabel.style.color = 'var(--danger)';
+                backBtn.className = 'btn-outline';
+                backBtn.style.borderColor = 'var(--danger)';
+                backBtn.style.color = 'var(--danger)';
+                
+                backBtn.onmouseover = function() { this.style.backgroundColor = 'var(--danger)'; this.style.color = 'white'; };
+                backBtn.onmouseout = function() { this.style.backgroundColor = 'transparent'; this.style.color = 'var(--danger)'; };
+            } else {
+                successAlert.className = 'alert alert-success';
+                successAlert.innerText = '🎉 Appointment Booked Successfully!';
+                statusLabel.innerText = 'Confirmed (Pending Verification)';
+                statusLabel.style.color = 'var(--success)';
+                backBtn.className = 'btn-outline';
+                backBtn.style.borderColor = 'var(--primary)';
+                backBtn.style.color = 'var(--primary)';
+
+                backBtn.onmouseover = function() { this.style.backgroundColor = 'var(--primary)'; this.style.color = 'white'; };
+                backBtn.onmouseout = function() { this.style.backgroundColor = 'transparent'; this.style.color = 'var(--primary)'; };
+            }
+
+            document.getElementById('rcptId').innerText = "Receipt No: #" + referenceId;
+            document.getElementById('rcptType').innerText = typeVal + " Appointment";
+            document.getElementById('rcptName').innerText = nameVal;
+            document.getElementById('rcptPhone').innerText = phoneVal;
+            document.getElementById('rcptDate').innerText = dateVal;
+            document.getElementById('rcptTime').innerText = timeVal;
+            document.getElementById('rcptPayMode').innerText = payVal;
+            document.getElementById('rcptTotalFee').innerText = feeString;
+
+            document.getElementById('formBox').style.display = 'none';
+            document.getElementById('receiptBox').style.display = 'block';
+            
+            document.getElementById('appointmentForm').reset();
+            document.getElementById('upiDetailsPanel').style.display = 'none';
+
+            window.scrollTo({ top: 100, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
